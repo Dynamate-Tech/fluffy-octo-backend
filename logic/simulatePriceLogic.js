@@ -6,6 +6,19 @@ export function simulatePriceChanges(variants, ruleType, discountValue) {
     let explanation = '';
     let keepCompare = compare;
 
+    // Archived products → show as skipped, then move on
+      if (String(variant.status).toUpperCase() === 'ARCHIVED') {
+        simulationResults.push({
+          id: variantId,
+          title: variant.title,
+          sku: variant.sku,
+          from: { price: base, compareAtPrice: compare },
+          to:   { price: base, compareAtPrice: compare },
+          explanation: '⚠️ Product is archived, skipped.',
+        });
+        continue;
+      }
+
     switch (ruleType) {
       case 'base_percentage':
         newPrice = (base * (1 - discountValue / 100)).toFixed(2);
