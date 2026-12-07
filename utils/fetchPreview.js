@@ -19,6 +19,7 @@ export async function fetchPreview({ tag, collectionId }) {
                 id
                 title
                 vendor
+                status
                 variants(first: 10) {
                   edges {
                     node {
@@ -48,6 +49,7 @@ export async function fetchPreview({ tag, collectionId }) {
             id: product.id,
             title: product.title,
             vendor: product.vendor,
+            status: product.status,
             variant_id: v.node.id,
             price: v.node.price,
             compare_at_price: v.node.compareAtPrice,
@@ -76,6 +78,7 @@ export async function fetchPreview({ tag, collectionId }) {
                   id
                   title
                   vendor
+                  status
                   variants(first: 10) {
                     edges {
                       node {
@@ -106,6 +109,7 @@ export async function fetchPreview({ tag, collectionId }) {
             id: product.id,
             title: product.title,
             vendor: product.vendor,
+            status: product.status,
             variant_id: v.node.id,
             price: v.node.price,
             compare_at_price: v.node.compareAtPrice,
