@@ -69,16 +69,17 @@ export function simulatePriceChanges(variants, ruleType, discountValue) {
     }
 
 
-    // Work out the current discount (0 if not discounted)
-    const currentDiscountPercentage =
-      compare > base ? ((compare - base) / compare) * 100 : 0;
+    // Work out the current discount (0 if not discounted), rounded to 2 decimals
+    const currentDiscountPercentage = Number(
+      (compare > base ? ((compare - base) / compare) * 100 : 0).toFixed(2)
+    );
 
 
-    // Already discounted more than what I entered → skip
-    if (currentDiscountPercentage > discountValue) {
+    // Already discounted by the same or more than what I entered → skip
+    if (currentDiscountPercentage >= discountValue) {
 
       explanation =
-        `⚠️ Already discounted by ${currentDiscountPercentage.toFixed(2)}% (more than ${discountValue}%), skipped.`;
+        `⚠️ Already discounted by ${currentDiscountPercentage.toFixed(2)}% (${discountValue}% or more), skipped.`;
 
       break;
     }
