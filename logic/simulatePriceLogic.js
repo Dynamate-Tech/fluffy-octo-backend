@@ -51,44 +51,58 @@ export function simulatePriceChanges(variants, ruleType, discountValue) {
         break;
         
 
-        case 'compare_percentage':
+         case 'compare_percentage': {
+
     // Validate prices
     if (
-        compare != null &&
-        compare > 0 &&
-        base != null &&
-        !isNaN(compare) &&
-        !isNaN(base)
+      compare == null ||
+      compare <= 0 ||
+      isNaN(compare) ||
+      base == null ||
+      isNaN(base)
     ) {
 
-        // Already discounted by more than 30% → skip
-    if (compare > base) {
+      explanation =
+        '⚠️ Invalid, missing, or zero Compare-at Price. Skipped.';
 
-      const currentDiscountPercentage =
-        ((compare - base) / compare) * 100;
-
-      if (currentDiscountPercentage > 30) {
-
-        explanation =
-          `⚠️ Product already discounted by ${currentDiscountPercentage.toFixed(2)}% (over 30%), skipped.`;
-
-        break;
-
-      }
-
+      break;
     }
 
-        // No existing discount → Apply promotion
-        newPrice = (compare * (1 - discountValue / 100)).toFixed(2);
 
-        explanation = `✅ No existing discount. Applied ${discountValue}% discount to Compare-at Price.`;
+    // Work out the current discount (0 if not discounted)
+    const currentDiscountPercentage =
+      compare > base ? ((compare - base) / compare) * 100 : 0;
+
+
+    // Already discounted more than what I entered → skip
+    if (currentDiscountPercentage > discountValue) {
+
+      explanation =
+        `⚠️ Already discounted by ${currentDiscountPercentage.toFixed(2)}% (more than ${discountValue}%), skipped.`;
+
+      break;
+    }
+
+
+    // Apply discount (always from the original Compare-at Price)
+    newPrice =
+      (compare * (1 - discountValue / 100)).toFixed(2);
+
+
+    if (currentDiscountPercentage > 0) {
+
+      explanation =
+        `✅ Was ${currentDiscountPercentage.toFixed(2)}% off. Updated to ${discountValue}% off Compare-at Price.`;
 
     } else {
 
-        explanation = '⚠️ Invalid, missing, or zero Compare-at Price. Skipped.';
+      explanation =
+        `✅ No existing discount. Applied ${discountValue}% discount to Compare-at Price.`;
 
     }
+
     break;
+  }
 
       case 'compare_fixed':
         // Check if the base price is the SAME as the compare price (not discounted yet)
