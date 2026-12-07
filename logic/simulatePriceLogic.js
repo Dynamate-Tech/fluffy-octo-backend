@@ -114,7 +114,7 @@ export function simulatePriceChanges(variants, ruleType, discountValue) {
     break;
   }
 
-        case 'compare_fixed': {
+          case 'compare_fixed': {
 
     const amount = parseFloat(discountValue);
 
@@ -143,7 +143,6 @@ export function simulatePriceChanges(variants, ruleType, discountValue) {
 
     // Apply fixed reduction (always from Compare-at)
     newPrice = (compare - amount).toFixed(2);
-    newCompareAtPrice = compare.toFixed(2);
 
     explanation = currentDiscountAmount > 0
       ? `✅ Was ${currentDiscountAmount.toFixed(2)} off. Updated to ${amount} off Compare-at Price.`
