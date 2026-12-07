@@ -61,15 +61,22 @@ export function simulatePriceChanges(variants, ruleType, discountValue) {
         !isNaN(base)
     ) {
 
-        // Skip if product is already discounted
-        if (compare > base) {
+        // Already discounted by more than 30% → skip
+    if (compare > base) {
 
-            const currentDiscountPercentage =
-                ((compare - base) / compare) * 100;
+      const currentDiscountPercentage =
+        ((compare - base) / compare) * 100;
 
-            explanation = `⚠️ Product is already discounted by ${currentDiscountPercentage.toFixed(2)}%, skipped.`;
-            break;
-        }
+      if (currentDiscountPercentage > 30) {
+
+        explanation =
+          `⚠️ Product already discounted by ${currentDiscountPercentage.toFixed(2)}% (over 30%), skipped.`;
+
+        break;
+
+      }
+
+    }
 
         // No existing discount → Apply promotion
         newPrice = (compare * (1 - discountValue / 100)).toFixed(2);
