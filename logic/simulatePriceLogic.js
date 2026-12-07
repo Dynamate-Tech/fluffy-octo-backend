@@ -6,18 +6,14 @@ export function simulatePriceChanges(variants, ruleType, discountValue) {
     let explanation = '';
     let keepCompare = compare;
 
-    // Archived products → show as skipped, then move on
-      if (String(variant.status).toUpperCase() === 'ARCHIVED') {
-        simulationResults.push({
-          id: variantId,
-          title: variant.title,
-          sku: variant.sku,
-          from: { price: base, compareAtPrice: compare },
-          to:   { price: base, compareAtPrice: compare },
-          explanation: '⚠️ Product is archived, skipped.',
-        });
-        continue;
-      }
+        // Archived products → show as skipped in the simulation
+    if (String(variant.status).toUpperCase() === 'ARCHIVED') {
+      return {
+        ...variant,
+        simulated_price: newPrice,
+        explanation: '⚠️ Product is archived, skipped.',
+      };
+    }
 
     switch (ruleType) {
       case 'base_percentage':
@@ -26,7 +22,7 @@ export function simulatePriceChanges(variants, ruleType, discountValue) {
         break;
 
       case 'base_fixed':
-        newPrice = discountValue.toFixed(2);
+         newPrice = parseFloat(discountValue).toFixed(2);
         explanation = `💸 Base = Fixed Price ${discountValue}`;
         break;
 
@@ -118,22 +114,43 @@ export function simulatePriceChanges(variants, ruleType, discountValue) {
     break;
   }
 
-      case 'compare_fixed':
-        // Check if the base price is the SAME as the compare price (not discounted yet)
-          if (compare == base) { 
-            if (compare && !isNaN(compare)) {
-              newPrice = (compare - discountValue).toFixed(2);
-              explanation = `💸 Base = Compare-at - ${discountValue}`;
-            } else {
-              
-              explanation = '⚠️ No compare-at price, skipped.';
-            }
-          } else {
-          // If compare and base are different, it means it's already discounted
+        case 'compare_fixed': {
 
-            explanation = '⚠️ Product already discounted, skipped.';
-          }
-        break;
+    const amount = parseFloat(discountValue);
+
+    // Compare-at must exist
+    if (compare == null || compare <= 0 || isNaN(compare) || isNaN(base) || isNaN(amount)) {
+      explanation = '⚠️ No valid Compare-at Price, skipped.';
+      break;
+    }
+
+    // Current discount amount (0 if not discounted)
+    const currentDiscountAmount = Number(
+      (compare > base ? compare - base : 0).toFixed(2)
+    );
+
+    // Already discounted by the same or more → skip
+    if (currentDiscountAmount >= amount) {
+      explanation = `⚠️ Already discounted by ${currentDiscountAmount.toFixed(2)} (${amount} or more), skipped.`;
+      break;
+    }
+
+    // New price must stay above 0
+    if (compare - amount <= 0) {
+      explanation = `⚠️ Discount of ${amount} would make price 0 or less, skipped.`;
+      break;
+    }
+
+    // Apply fixed reduction (always from Compare-at)
+    newPrice = (compare - amount).toFixed(2);
+    newCompareAtPrice = compare.toFixed(2);
+
+    explanation = currentDiscountAmount > 0
+      ? `✅ Was ${currentDiscountAmount.toFixed(2)} off. Updated to ${amount} off Compare-at Price.`
+      : `💸 Base = Compare-at - ${amount}`;
+
+    break;
+  }
 
         
       default:
