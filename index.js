@@ -333,7 +333,7 @@ switch (ruleType) {
 
 
 
-  case 'compare_percentage':
+    case 'compare_percentage':
 
     // Compare-at must exist
     if (
@@ -351,39 +351,42 @@ switch (ruleType) {
     }
 
 
-    // Already discounted by more than 30% → skip
-    if (compare > base) {
+    // Work out the current discount (0 if not discounted)
+    const currentDiscountPercentage =
+      compare > base ? ((compare - base) / compare) * 100 : 0;
 
-      const currentDiscountPercentage =
-        ((compare - base) / compare) * 100;
 
-      if (currentDiscountPercentage > 30) {
+    // Already discounted more than what I entered → skip
+    if (currentDiscountPercentage > discountValue) {
 
-        explanation =
-          `⚠️ Product already discounted by ${currentDiscountPercentage.toFixed(2)}% (over 30%), skipped.`;
+      explanation =
+        `⚠️ Already discounted by ${currentDiscountPercentage.toFixed(2)}% (more than ${discountValue}%), skipped.`;
 
-        break;
-
-      }
-
+      break;
     }
 
 
-    // Apply discount
+    // Apply discount (always from the original Compare-at Price)
     newPrice =
       (compare * (1 - discountValue / 100)).toFixed(2);
-
 
     newCompareAtPrice =
       compare.toFixed(2);
 
 
-    explanation =
-      `✅ No existing discount. Applied ${discountValue}% discount to Compare-at Price.`;
+    if (currentDiscountPercentage > 0) {
 
+      explanation =
+        `✅ Was ${currentDiscountPercentage.toFixed(2)}% off. Updated to ${discountValue}% off Compare-at Price.`;
+
+    } else {
+
+      explanation =
+        `✅ No existing discount. Applied ${discountValue}% discount to Compare-at Price.`;
+
+    }
 
     break;
-
 
 
 
