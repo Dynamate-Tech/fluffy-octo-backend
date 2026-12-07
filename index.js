@@ -400,18 +400,20 @@ switch (ruleType) {
 
     }
 
-
-    // Already discounted
+    // Already discounted by more than 30% → skip
     if (compare > base) {
 
       const currentDiscountPercentage =
         ((compare - base) / compare) * 100;
 
+      if (currentDiscountPercentage > 30) {
 
-      explanation =
-        `⚠️ Product already discounted by ${currentDiscountPercentage.toFixed(2)}%, skipped.`;
+        explanation =
+          `⚠️ Product already discounted by ${currentDiscountPercentage.toFixed(2)}% (over 30%), skipped.`;
 
-      break;
+        break;
+
+      }
 
     }
 
